@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebGIS Kepadatan Penduduk Banyumas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+      :root {
+        --sage-dark: #5f6f65;
+        --sage-main: #7a8f7b;
+        --sage-soft: #a9b8a6;
+        --sage-pale: #d7e0d3;
+        --cream: #f6f3ee;
+        --beige: #ebe5dc;
+        --olive: #87986a;
+        --charcoal: #2f3a33;
+        --white-glass: rgba(255, 255, 255, 0.55);
+        --shadow-soft: 0 12px 35px rgba(47, 58, 51, 0.1);
+        --radius-xl: 28px;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: radial-gradient(circle at top left, rgba(169, 184, 166, 0.2), transparent 30%), radial-gradient(circle at bottom right, rgba(122, 143, 123, 0.18), transparent 28%), var(--cream);
+        color: var(--charcoal);
+        overflow-x: hidden;
+      }
+
+      .navbar {
+        background: rgba(246, 243, 238, 0.82);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 4px 22px rgba(47, 58, 51, 0.08);
+      }
+
+      .navbar-brand {
+        font-weight: 800;
+        color: var(--sage-dark);
+        letter-spacing: 0.3px;
+      }
+
+      .nav-link {
+        color: var(--sage-dark);
+        font-weight: 600;
+      }
+
+      .nav-link:hover {
+        color: var(--olive);
+      }
+
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 15% 15%, rgba(215, 224, 211, 0.22), transparent 26%), radial-gradient(circle at 85% 20%, rgba(169, 184, 166, 0.18), transparent 25%),
+          radial-gradient(circle at 80% 80%, rgba(135, 152, 106, 0.14), transparent 24%), linear-gradient(135deg, #5f6f65, #7a8f7b, #87986a);
+        color: #fffdf9;
+        padding: 120px 0 90px;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        top: -140px;
+        right: -120px;
+        filter: blur(8px);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        width: 360px;
+        height: 360px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        left: -100px;
+        bottom: -100px;
+        filter: blur(8px);
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-badge {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(10px);
+        margin-bottom: 22px;
+        font-size: 0.95rem;
+      }
+
+      .hero-title {
+        font-size: 3.35rem;
+        line-height: 1.18;
+        font-weight: 900;
+        max-width: 980px;
+        margin: 0 auto;
+      }
+
+      .hero-subtitle {
+        max-width: 760px;
+        margin: 22px auto 0;
+        font-size: 1.1rem;
+        color: rgba(255, 253, 249, 0.92);
+      }
+
+      .hero-actions {
+        margin-top: 34px;
+      }
+
+      .hero .btn {
+        border-radius: 999px;
+        padding: 13px 28px;
+        font-weight: 700;
+        border: none;
+      }
+
+      .btn-cream {
+        background: var(--cream);
+        color: var(--sage-dark);
+      }
+
+      .btn-cream:hover {
+        background: #fff;
+        color: var(--sage-dark);
+      }
+
+      .btn-outline-soft {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        color: white;
+      }
+
+      .btn-outline-soft:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+
+      .hero-stats {
+        margin-top: 38px;
+        padding: 18px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .hero-stats .mini-number {
+        font-size: 1.45rem;
+        font-weight: 800;
+      }
+
+      section {
+        padding: 96px 0;
+      }
+
+      .section-title {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--sage-dark);
+        margin-bottom: 10px;
+      }
+
+      .section-subtitle {
+        max-width: 760px;
+        margin: 0 auto 46px;
+        color: #66756b;
+      }
+
+      .glass-card {
+        background: var(--white-glass);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .info-card,
+      .stat-card,
+      .service-card,
+      .insight-card {
+        height: 100%;
+        transition: 0.35s ease;
+      }
+
+      .info-card:hover,
+      .stat-card:hover,
+      .service-card:hover,
+      .insight-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 18px 44px rgba(47, 58, 51, 0.14);
+      }
+
+      .info-card,
+      .service-card,
+      .insight-card {
+        padding: 30px;
+      }
+
+      .stat-card {
+        padding: 30px 20px;
+        text-align: center;
+      }
+
+      .soft-chip {
+        display: inline-block;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        background: rgba(122, 143, 123, 0.16);
+        color: var(--sage-dark);
+        margin-bottom: 14px;
+      }
+
+      .stat-icon {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+      }
+
+      .stat-number {
+        font-size: 2.3rem;
+        font-weight: 900;
+        color: var(--sage-dark);
+        line-height: 1.1;
+      }
+
+      .stat-label {
+        color: #66756b;
+        margin-top: 8px;
+        margin-bottom: 0;
+      }
+
+      .map-panel {
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .map-panel::before {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        background: rgba(169, 184, 166, 0.22);
+        border-radius: 50%;
+        top: -55px;
+        right: -35px;
+        filter: blur(8px);
+      }
+
+      .map-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--sage-dark);
+      }
+
+      .map-desc {
+        color: #66756b;
+        margin-bottom: 16px;
+      }
+
+      #map-frame {
+        width: 100%;
+        height: 690px;
+        border: 0;
+        border-radius: 22px;
+        background: #dde5d9;
+        position: relative;
+        z-index: 2;
+      }
+
+      .legend-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+        box-shadow: 0 6px 18px rgba(47, 58, 51, 0.08);
+        font-size: 0.94rem;
+        font-weight: 600;
+      }
+
+      .legend-color {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .insight-wrap {
+        background: linear-gradient(135deg, rgba(215, 224, 211, 0.65), rgba(235, 229, 220, 0.6));
+        border-radius: 30px;
+        padding: 24px;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .service-emoji {
+        font-size: 2rem;
+        margin-bottom: 12px;
+      }
+
+      .cv-section {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 28%), linear-gradient(135deg, #5f6f65, #7a8f7b, #87986a);
+        color: #fffdf9;
+      }
+
+      .cv-section::after {
+        content: "";
+        position: absolute;
+        width: 360px;
+        height: 360px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        right: -100px;
+        bottom: -100px;
+        filter: blur(6px);
+      }
+
+      .cv-box {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 46px 30px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.14);
+      }
+
+      .cv-box h2 {
+        font-weight: 900;
+        margin-bottom: 14px;
+      }
+
+      .cv-box p {
+        max-width: 700px;
+        margin: 0 auto 24px;
+        color: rgba(255, 253, 249, 0.93);
+      }
+
+      .cv-box .btn {
+        border-radius: 999px;
+        padding: 13px 28px;
+        font-weight: 800;
+        background: var(--cream);
+        color: var(--sage-dark);
+        border: none;
+      }
+
+      .cv-box .btn:hover {
+        background: white;
+        color: var(--sage-dark);
+      }
+
+      footer {
+        background: #516056;
+        color: #fdfbf7;
+        padding: 26px 0;
+      }
+
+      .footer-text {
+        margin: 0;
+        opacity: 0.95;
+      }
+
+      @media (max-width: 992px) {
+        .hero-title {
+          font-size: 2.7rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hero {
+          padding-top: 110px;
+        }
+
+        .hero-title {
+          font-size: 2.08rem;
+        }
+
+        .hero-subtitle {
+          font-size: 1rem;
+        }
+
+        .section-title {
+          font-size: 1.8rem;
+        }
+
+        section {
+          padding: 74px 0;
+        }
+
+        #map-frame {
+          height: 470px;
+        }
+      }
+    </style>
+  </head>
+  <body id="home">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="#home">WebGIS Banyumas</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="#statistik">Statistik</a></li>
+            <li class="nav-item"><a class="nav-link" href="#webgis">WebGIS</a></li>
+            <li class="nav-item"><a class="nav-link" href="#insight">Insight</a></li>
+            <li class="nav-item"><a class="nav-link" href="#metode">Metode</a></li>
+            <li class="nav-item"><a class="nav-link" href="#cv">CV</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero text-center">
+      <div class="container hero-content">
+        <div class="hero-badge">Final Project SIGWEB • Kabupaten Banyumas</div>
+        <h1 class="hero-title">WebGIS Persebaran Kepadatan Penduduk dan Lokasi Layanan Kependudukan di Kabupaten Banyumas</h1>
+        <p class="hero-subtitle">Website ini menampilkan visualisasi kepadatan penduduk per kecamatan serta persebaran titik layanan penting yang berkaitan dengan kebutuhan penduduk secara interaktif, informatif, dan lebih menarik.</p>
+
+        <div class="hero-actions">
+          <a href="#webgis" class="btn btn-cream btn-lg me-2">Lihat Peta</a>
+          <a href="#cv" class="btn btn-outline-soft btn-lg">Lihat CV</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="container">
+        <div class="text-center">
+          <h2 class="section-title">Tentang Project</h2>
+          <p class="section-subtitle">Project ini dikembangkan untuk memvisualisasikan informasi kependudukan Kabupaten Banyumas dalam bentuk WebGIS agar lebih mudah dipahami secara spasial.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="glass-card info-card">
+              <div class="soft-chip">Polygon</div>
+              <h4 class="fw-bold mb-3">Persebaran Kepadatan Penduduk</h4>
+              <p class="mb-0">Layer polygon menunjukkan data kepadatan penduduk tiap kecamatan yang dikelompokkan menjadi tiga kelas, yaitu rendah, sedang, dan tinggi.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="glass-card info-card">
+              <div class="soft-chip">Point</div>
+              <h4 class="fw-bold mb-3">Lokasi Layanan Kependudukan</h4>
+              <p class="mb-0">Layer titik menampilkan lokasi layanan penting yang berkaitan dengan kebutuhan administrasi, kesehatan, dan aktivitas publik penduduk di wilayah kajian.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistik -->
+    <section id="statistik">
+      <div class="container">
+        <div class="text-center">
+          <h2 class="section-title">Ringkasan Data</h2>
+          <p class="section-subtitle">Komponen utama yang digunakan dalam penyusunan WebGIS Kabupaten Banyumas.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-3">
+            <div class="glass-card stat-card">
+              <div class="stat-icon">🗺️</div>
+              <div class="stat-number">27</div>
+              <p class="stat-label">Kecamatan</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="glass-card stat-card">
+              <div class="stat-icon">📍</div>
+              <div class="stat-number">15</div>
+              <p class="stat-label">Titik Penting</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="glass-card stat-card">
+              <div class="stat-icon">📊</div>
+              <div class="stat-number">3</div>
+              <p class="stat-label">Kelas Kepadatan</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="glass-card stat-card">
+              <div class="stat-icon">📚</div>
+              <div class="stat-number">BPS</div>
+              <p class="stat-label">Sumber Data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WebGIS -->
+    <section id="webgis">
+      <div class="container">
+        <div class="text-center">
+          <h2 class="section-title">Peta Interaktif</h2>
+          <p class="section-subtitle">Peta berikut menampilkan persebaran kepadatan penduduk dan lokasi layanan kependudukan di Kabupaten Banyumas secara interaktif.</p>
+        </div>
+
+        <div class="glass-card map-panel">
+          <div class="map-title">WebGIS Kabupaten Banyumas</div>
+          <p class="map-desc">Klik pada polygon atau titik untuk melihat informasi atribut yang telah disiapkan.</p>
+
+          <iframe id="map-frame" src="webgis/qgis2web_2026_03_29-22_46_32_186181/index.html"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Insight -->
+    <section id="insight">
+      <div class="container">
+        <div class="text-center">
+          <h2 class="section-title">Insight</h2>
+          <p class="section-subtitle">Kombinasi layer polygon dan titik membuat informasi kependudukan lebih mudah dianalisis secara spasial.</p>
+        </div>
+
+        <div class="insight-wrap">
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="glass-card insight-card">
+                <h5 class="fw-bold mb-3">Klasifikasi Kepadatan</h5>
+                <p class="mb-0">Pengelompokan menjadi tiga kelas membantu pengguna mengidentifikasi wilayah dengan tingkat kepadatan berbeda.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="glass-card insight-card">
+                <h5 class="fw-bold mb-3">Persebaran Layanan</h5>
+                <p class="mb-0">Titik layanan menunjukkan lokasi fasilitas penting yang mendukung kebutuhan penduduk di wilayah kajian.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="glass-card insight-card">
+                <h5 class="fw-bold mb-3">Visualisasi WebGIS</h5>
+                <p class="mb-0">Informasi statistik dan spasial dapat dipahami lebih mudah melalui peta interaktif berbasis web.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--Metode-->
+    <section id="metode">
+      <div class="container">
+        <div class="text-center">
+          <h2 class="section-title">Metode</h2>
+          <p class="section-subtitle">WebGIS ini disusun dari hasil pengolahan data spasial dan atribut kependudukan Kabupaten Banyumas.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="glass-card info-card text-center">
+              <h5 class="fw-bold mb-3">Data Batas Administrasi</h5>
+              <p class="mb-0">Data batas administrasi wilayah diperoleh dari GADM, kemudian dipotong dan digunakan sebagai layer kecamatan di Kabupaten Banyumas.</p>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="glass-card info-card text-center">
+              <h5 class="fw-bold mb-3">Data Kependudukan</h5>
+              <p class="mb-0">Data jumlah penduduk diperoleh dari BPS Kabupaten Banyumas, kemudian diolah melalui proses join atribut untuk menghasilkan informasi kepadatan penduduk.</p>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="glass-card info-card text-center">
+              <h5 class="fw-bold mb-3">Visualisasi WebGIS</h5>
+              <p class="mb-0">Data hasil pengolahan ditampilkan dalam bentuk peta interaktif menggunakan QGIS, qgis2web, dan Bootstrap agar lebih informatif dan mudah dipahami.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CV -->
+    <section id="cv" class="cv-section">
+      <div class="container">
+        <div class="cv-box">
+          <h2>CV / Portofolio</h2>
+          <p>Bagian ini berisi tautan menuju curriculum vitae</p>
+          <a href="cv/index.html" target="_blank" class="btn btn-lg">Buka CV Saya</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container text-center">
+        <p class="footer-text">Created by Gita Arifah • 24/543031/SV/25142 • Final Project SIGWEB</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
