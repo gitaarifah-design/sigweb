@@ -1,0 +1,89 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #e5e5e5;
+    margin: 0;
+    transition: 0.3s;
+}
+
+.container {
+    width: 750px;
+    background-color: white;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h2 {
+    border-bottom: 1px solid black;
+    padding-bottom: 5px;
+}
+
+img {
+    width: 150px;
+    display: block;
+    margin: 20px auto;
+}
+
+.center {
+    text-align: center;
+}
+
+section {
+    margin-bottom: 25px;
+}
+
+table, th, td {
+    border: 1px solid black;
+    border-collapse: collapse;
+    padding: 5px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input, textarea {
+    padding: 8px;
+}
+
+button {
+    padding: 8px;
+    cursor: pointer;
+}
+
+#outputPesan {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #dff0d8;
+    border-radius: 5px;
+}
+
+/* DARK MODE */
+.dark {
+    background-color: #121212;
+    color: white;
+}
+
+.dark .container {
+    background-color: #1e1e1e;
+}
+
+.dark h2 {
+    border-bottom: 1px solid white;
+}
+
+.dark table, .dark th, .dark td {
+    border: 1px solid white;
+}
+
+.dark #outputPesan {
+    background-color: #333;
+}

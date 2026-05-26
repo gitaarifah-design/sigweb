@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CV Gita Arifah</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <h1>GITA ARIFAH</h1>
+        <button id="darkModeBtn">🌙 Dark Mode</button>
+      </header>
+
+      <img src="foto profil.jpeg" alt="Foto Profil" />
+
+      <p class="center">
+        Program Studi Teknologi Survei dan Pemetaan Dasar <br />
+        Sekolah Vokasi <br />
+        Universitas Gadjah Mada
+      </p>
+
+      <hr />
+
+      <section>
+        <h2>Profil</h2>
+        <p>
+          Saya adalah mahasiswa <b>Program Studi Teknologi Survei dan Pemetaan Dasar</b> yang memiliki minat dalam bidang <i>Sistem Informasi Geografis</i>, Pemetaan, dan Teknologi Spasial. Saya senang mempelajari pengolahan data geospasial
+          serta visualisasi berbasis web.
+        </p>
+
+        <p id="umur"></p>
+      </section>
+
+      <section>
+        <h2>Keahlian</h2>
+        <ul>
+          <li>Pengolahan Data Spasial</li>
+          <li>Pemetaan Digital</li>
+          <li>Analisis Citra Satelit</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Software</h2>
+        <ol>
+          <li>QGIS</li>
+          <li>ENVI</li>
+          <li>ArcGIS</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Informasi Akademik</h2>
+        <table>
+          <tr>
+            <th>Informasi</th>
+            <th>Detail</th>
+          </tr>
+          <tr>
+            <td>Status</td>
+            <td>Mahasiswa Aktif</td>
+          </tr>
+          <tr>
+            <td>Bidang Minat</td>
+            <td>Sistem Informasi Geografis</td>
+          </tr>
+          <tr>
+            <td>Fokus</td>
+            <td>Pemetaan dan Pengolahan Data Spasial</td>
+          </tr>
+          <tr>
+            <td>Ketertarikan</td>
+            <td>Web GIS</td>
+          </tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>Tanggal Hari Ini</h2>
+        <p id="tanggal"></p>
+        <button onclick="tampilkanTanggal()">Tampilkan Tanggal</button>
+      </section>
+
+      <section>
+        <h2>Kontak</h2>
+        <form id="contactForm">
+          <input type="text" id="nama" placeholder="Nama" />
+          <input type="email" id="email" placeholder="Email" />
+          <textarea id="pesan" placeholder="Pesan"></textarea>
+
+          <p id="charCount">Jumlah karakter: 0</p>
+
+          <button type="submit">Kirim</button>
+        </form>
+
+        <div id="outputPesan"></div>
+      </section>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
